@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QPedia - Kids Fun General Knowledge & AI Helper</title>
+    <!-- Google Fonts: Fredoka for headings, Quicksand for UI elements/body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:ital,wght@0,400;0,700;1,400;1,700&family=Bubblegum+Sans&family=Fredoka:wght@300..700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for kids-friendly icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Canvas for Confetti Animations -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- App Header & HUD (Heads-Up Display) -->
+    <header class="hud-header">
+        <div class="logo-container">
+            <img src="assets/logo.png" alt="QPedia Logo" class="app-logo">
+            <span class="logo-text">Q<span class="logo-accent">Pedia</span></span>
+        </div>
+        
+        <div class="hud-stats">
+            <div class="stat-badge level-badge">
+                <i class="fa-solid fa-ranking-star icon-yellow"></i>
+                <span>Level <strong id="level-val">1</strong></span>
+                <div class="level-progress-bg">
+                    <div class="level-progress-bar" id="level-progress" style="width: 0%"></div>
+                </div>
+            </div>
+            
+            <div class="stat-badge star-badge" id="star-counter">
+                <i class="fa-solid fa-star icon-gold pulse-star"></i>
+                <span id="stars-val">0</span>
+            </div>
+        </div>
+
+        <div class="hud-actions">
+            <button class="hud-btn sound-toggle-btn" id="sound-toggle" title="Toggle Sound">
+                <i class="fa-solid fa-volume-high"></i>
+            </button>
+            <button class="hud-btn trophy-btn" id="trophy-room-btn">
+                <i class="fa-solid fa-trophy icon-gold"></i>
+                <span>Trophies</span>
+            </button>
+            <button class="hud-btn parent-btn" id="parent-portal-btn">
+                <i class="fa-solid fa-user-gear"></i>
+                <span>Parents</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container">
+        
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <h1 class="hero-title">Discover the World with <span class="gradient-text">Q-Bot</span>!</h1>
+            <p class="hero-subtitle">Ask any question about Space, Animals, History, or Science and get fun, easy answers!</p>
+            
+            <!-- Search Bar Container -->
+            <div class="search-wrapper">
+                <div class="search-bar">
+                    <button class="voice-btn" id="voice-search-btn" title="Speak your question">
+                        <i class="fa-solid fa-microphone"></i>
+                    </button>
+                    <input type="text" id="search-input" placeholder="Try 'Why is the sky blue?' or 'What is a dinosaur?'..." autocomplete="off">
+                    <button class="search-btn" id="search-submit-btn">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <span>Ask!</span>
+                    </button>
+                </div>
+                <!-- Suggested Questions Carousel -->
+                <div class="suggestions-container">
+                    <span class="suggestions-label">Try asking:</span>
+                    <div class="suggestions-list" id="suggestions-list">
+                        <!-- Will be populated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Mascot interaction and active responses -->
+        <section class="interaction-grid">
+            
+            <!-- Mascot Character Card -->
+            <div class="mascot-card card">
+                <div class="robot-avatar-container">
+                    <img src="assets/qbot.png" alt="Q-Bot Mascot" class="mascot-img" id="mascot-image">
+                    <div class="mascot-shadow"></div>
+                </div>
+                <div class="speech-bubble-wrapper">
+                    <div class="speech-bubble">
+                        <p id="qbot-speech">Hello explorer! I'm Q-Bot. Ask me a question, or choose a category below to start learning. You can even click the microphone and talk to me!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Answer Panel (Initially hidden or shows idle state) -->
+            <div class="content-card card" id="answer-card">
+                <div class="card-idle-state" id="card-idle-state">
+                    <i class="fa-solid fa-lightbulb idle-bulb"></i>
+                    <h2>Waiting for your question...</h2>
+                    <p>Type a question above, or press the big orange buttons below to explore!</p>
+                </div>
+
+                <div class="card-loading-state hidden" id="card-loading-state">
+                    <div class="loader-robot">
+                        <i class="fa-solid fa-gear spin-gear"></i>
+                        <i class="fa-solid fa-robot floating-icon"></i>
+                        <i class="fa-solid fa-gear spin-gear-reverse"></i>
+                    </div>
+                    <h2>Q-Bot is thinking...</h2>
+                    <p>Searching the galaxy for the best answer!</p>
+                </div>
+
+                <div class="card-content-state hidden" id="card-content-state">
+                    <div class="result-header">
+                        <div class="result-title-group">
+                            <span class="category-tag" id="result-category">General Knowledge</span>
+                            <h2 id="result-title">Topic Title</h2>
+                        </div>
+                        <div class="result-actions">
+                            <button class="action-btn voice-read-btn" id="read-aloud-btn">
+                                <i class="fa-solid fa-circle-play"></i> <span>Read Aloud</span>
+                            </button>
+                            <button class="action-btn quiz-start-btn" id="quiz-trigger-btn">
+                                <i class="fa-solid fa-gamepad"></i> <span>Take Quiz!</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="result-body">
+                        <!-- Image representation of the topic -->
+                        <div class="result-image-wrapper" id="result-image-container">
+                            <img src="" alt="Topic Image" id="result-image" class="result-image">
+                        </div>
+                        
+                        <div class="result-text-panel">
+                            <!-- Tabs Selector -->
+                            <div class="result-tabs">
+                                <button class="tab-btn active" data-tab="simple-story">
+                                    <i class="fa-solid fa-book-open"></i> Simple Story
+                                </button>
+                                <button class="tab-btn" data-tab="quick-facts">
+                                    <i class="fa-solid fa-list-check"></i> Fun Facts
+                                </button>
+                            </div>
+                            
+                            <!-- Tab Content -->
+                            <div class="tab-content active" id="tab-simple-story">
+                                <p class="child-text" id="answer-simple-text">Loading simple story...</p>
+                            </div>
+                            
+                            <div class="tab-content" id="tab-quick-facts">
+                                <ul class="facts-list" id="answer-facts-list">
+                                    <!-- Will be populated dynamically -->
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="ai-badge-footer">
+                        <span class="ai-status-indicator" id="ai-mode-status">
+                            <i class="fa-solid fa-circle-info"></i> Powered by Smart Local Parser
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category Section -->
+        <section class="categories-section">
+            <h2 class="section-title">Or Choose a Theme to Explore!</h2>
+            <div class="categories-grid">
+                <button class="category-card cat-space" data-category="Space">
+                    <span class="cat-emoji">🚀</span>
+                    <h3>Outer Space</h3>
+                    <p>Stars, Planets, & Moons</p>
+                </button>
+                <button class="category-card cat-animals" data-category="Animals">
+                    <span class="cat-emoji">🦁</span>
+                    <h3>Amazing Animals</h3>
+                    <p>Jungle, Oceans, & Pets</p>
+                </button>
+                <button class="category-card cat-science" data-category="Science">
+                    <span class="cat-emoji">🧪</span>
+                    <h3>Cool Science</h3>
+                    <p>How things work!</p>
+                </button>
+                <button class="category-card cat-history" data-category="History">
+                    <span class="cat-emoji">🏰</span>
+                    <h3>Old History</h3>
+                    <p>Castles, Kings, & Pyramids</p>
+                </button>
+                <button class="category-card cat-dinosaurs" data-category="Dinosaurs">
+                    <span class="cat-emoji">🦖</span>
+                    <h3>Dinosaurs</h3>
+                    <p>T-Rex & Ancient Giants</p>
+                </button>
+                <button class="category-card cat-earth" data-category="Earth">
+                    <span class="cat-emoji">🌍</span>
+                    <h3>Planet Earth</h3>
+                    <p>Oceans, Volcanoes, & Weather</p>
+                </button>
+            </div>
+        </section>
+        
+    </main>
+
+    <!-- Quiz Overlay Modal -->
+    <div class="modal hidden" id="quiz-modal">
+        <div class="modal-content quiz-modal-content">
+            <button class="close-modal-btn" id="close-quiz-btn">&times;</button>
+            <div class="quiz-header">
+                <div class="quiz-title">
+                    <i class="fa-solid fa-puzzle-piece icon-gold"></i>
+                    <h2>Q-Bot's GK Challenge!</h2>
+                </div>
+                <div class="quiz-progress-indicator">
+                    Question <span id="quiz-current-num">1</span> of <span id="quiz-total-num">3</span>
+                </div>
+            </div>
+            
+            <div class="quiz-body">
+                <!-- Question card -->
+                <div class="quiz-question-box">
+                    <p id="quiz-question-text">Question goes here?</p>
+                </div>
+                
+                <!-- Options container -->
+                <div class="quiz-options-list" id="quiz-options-list">
+                    <!-- Will be generated dynamically -->
+                </div>
+            </div>
+
+            <!-- Quiz Footer / Scoreboard -->
+            <div class="quiz-footer hidden" id="quiz-result-screen">
+                <h2 class="bounce-text">Super Job! 🎉</h2>
+                <div class="trophy-showcase">
+                    <i class="fa-solid fa-trophy large-trophy icon-gold"></i>
+                </div>
+                <p class="quiz-score-summary">You answered <strong id="correct-count">0</strong> out of <strong id="total-count">3</strong> questions correctly!</p>
+                <div class="star-award-message">
+                    <i class="fa-solid fa-star icon-gold"></i> Earned <strong id="stars-awarded">0</strong> stars!
+                </div>
+                <button class="primary-btn" id="finish-quiz-btn">Awesome!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trophy Room Modal -->
+    <div class="modal hidden" id="trophy-modal">
+        <div class="modal-content">
+            <button class="close-modal-btn" id="close-trophy-btn">&times;</button>
+            <div class="modal-header">
+                <i class="fa-solid fa-trophy icon-gold"></i>
+                <h2>Your Trophy Room</h2>
+            </div>
+            <p class="modal-intro">Ask questions, read stories, and finish quizzes to earn badges!</p>
+            <div class="badge-grid" id="badge-grid">
+                <!-- Badges will be generated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Parent Portal Verification Modal -->
+    <div class="modal hidden" id="parent-gate-modal">
+        <div class="modal-content gate-modal-content">
+            <button class="close-modal-btn" id="close-gate-btn">&times;</button>
+            <div class="modal-header">
+                <i class="fa-solid fa-lock"></i>
+                <h2>Parents Corner Gate</h2>
+            </div>
+            <p>Please solve this math puzzle to prove you are a parent:</p>
+            <div class="math-puzzle-container">
+                <span id="math-num1">5</span> &times; <span id="math-num2">6</span> = 
+                <input type="number" id="parent-gate-answer" placeholder="?">
+            </div>
+            <div class="gate-error hidden" id="gate-error-msg">Whoops, that's not correct! Try again.</div>
+            <button class="primary-btn" id="submit-gate-btn">Verify & Enter</button>
+        </div>
+    </div>
+
+    <!-- Parent Settings Modal (After successful verification) -->
+    <div class="modal hidden" id="parent-settings-modal">
+        <div class="modal-content">
+            <button class="close-modal-btn" id="close-settings-btn">&times;</button>
+            <div class="modal-header">
+                <i class="fa-solid fa-user-gear"></i>
+                <h2>Parents Settings Dashboard</h2>
+            </div>
+            <div class="settings-body">
+                
+                <!-- API Section -->
+                <div class="settings-section">
+                    <h3><i class="fa-solid fa-key"></i> Gemini AI Integration</h3>
+                    <p>To enable real-time child-tailored AI answers, please provide a Gemini API Key. (Get a free API key from Google AI Studio).</p>
+                    <div class="input-group">
+                        <label for="gemini-key-input">Gemini API Key:</label>
+                        <input type="password" id="gemini-key-input" placeholder="AIzaSy...">
+                    </div>
+                    <button class="save-settings-btn" id="save-api-key-btn">Save Key</button>
+                    <span class="save-status-msg" id="api-save-status"></span>
+                </div>
+
+                <!-- Speech Section -->
+                <div class="settings-section">
+                    <h3><i class="fa-solid fa-headset"></i> Voice Settings</h3>
+                    <div class="settings-row">
+                        <label for="tts-voice-select">Reading Voice:</label>
+                        <select id="tts-voice-select">
+                            <!-- Voices populated dynamically -->
+                        </select>
+                    </div>
+                    <div class="settings-row">
+                        <label for="tts-speed-slider">Voice Speed: <span id="tts-speed-val">1.0</span>x</label>
+                        <input type="range" id="tts-speed-slider" min="0.5" max="1.5" step="0.1" value="1.0">
+                    </div>
+                </div>
+
+                <!-- Reset Section -->
+                <div class="settings-section reset-section">
+                    <h3><i class="fa-solid fa-trash-can"></i> Progress Reset</h3>
+                    <p>Reset the child's level, stars, badges, and progress back to zero.</p>
+                    <button class="reset-progress-btn" id="reset-progress-btn">Reset All Progress</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <p>&copy; 2026 QPedia. Designed for curious kids! 🌟</p>
+    </footer>
+
+    <!-- App JS -->
+    <script src="app.js"></script>
+</body>
+</html>
